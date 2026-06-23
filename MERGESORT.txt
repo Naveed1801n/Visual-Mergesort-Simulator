@@ -1,0 +1,82 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <windows.h>
+void showBars(int arr[], int n) {
+    system("cls");
+    for (int i = 0; i < n; i++) {
+        printf("%2d | ", arr[i]);
+        for (int j = 0; j < arr[i]; j++) {
+            printf("-");	
+        }
+       printf("\n");
+    }
+    Sleep(400);     // short delay so the animation can be followed easily
+}
+void mergeParts(int arr[], int start, int mid, int end) {
+    int leftCount = mid - start + 1;
+    int rightCount = end - mid;
+
+    int *left = (int *)malloc(leftCount * sizeof(int));
+    int *right = (int *)malloc(rightCount * sizeof(int));
+
+    for (int i = 0; i < leftCount; i++)
+        left[i] = arr[start + i];
+
+    for (int j = 0; j < rightCount; j++)
+        right[j] = arr[mid + 1 + j];
+
+    int i = 0, j = 0, k = start;
+
+    // Merge the two lists
+    while (i < leftCount && j < rightCount) {
+        if (left[i] <= right[j]) {
+            arr[k++] = left[i++];
+        } else {
+            arr[k++] = right[j++];
+        }
+        showBars(arr, end + 1);
+    }
+
+    // remaining values
+    while (i < leftCount) arr[k++] = left[i++];
+    while (j < rightCount) arr[k++] = right[j++];
+
+    showBars(arr, end + 1);
+
+    free(left);
+    free(right);
+}
+
+/*
+    Standard recursive Merge Sort:
+    Splits the array into halves until single elements remain.
+*/
+void mergeSort(int arr[], int start, int end) {
+    if (start < end) {
+        int mid = (start + end) / 2;
+
+        mergeSort(arr, start, mid);
+        mergeSort(arr, mid + 1, end);
+
+        mergeParts(arr, start, mid, end);
+    }
+}
+int main() {
+    int n;
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+    int *arr = (int *)malloc(n * sizeof(int));
+    printf("Enter %d values:\n", n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &arr[i]);
+    printf("\nOriginal array:\n");
+    showBars(arr, n);
+    mergeSort(arr, 0, n - 1);
+    printf("\nSorted array:\n");
+    showBars(arr, n);
+    free(arr);
+    printf("\nPress any key to exit...");
+    getch();
+    return 0;
+}
+
